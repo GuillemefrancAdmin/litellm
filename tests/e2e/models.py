@@ -1875,3 +1875,21 @@ class ReadinessDetailsResponse(ReadinessResponse):
 
     litellm_version: str | None = None
     success_callbacks: list[str] = []
+
+
+class ModelHealthParams(BaseModel, frozen=True):
+    model: str
+
+
+class UnhealthyEndpoint(BaseModel, frozen=True):
+    model: str | None = None
+    error: str | None = None
+
+
+class ModelHealthResponse(BaseModel, frozen=True):
+    """GET /health?model=<name>: the result of a real provider call against every
+    deployment of that model group."""
+
+    healthy_count: int
+    unhealthy_count: int
+    unhealthy_endpoints: tuple[UnhealthyEndpoint, ...] = ()

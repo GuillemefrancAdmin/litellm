@@ -26,6 +26,8 @@ from models import (
     JwtKeyMappingDeleteResponse,
     JwtKeyMappingListParams,
     JwtKeyMappingListResponse,
+    ModelHealthParams,
+    ModelHealthResponse,
     ModelsListParams,
     ModelsListResponse,
     ReadinessDetailsResponse,
@@ -90,6 +92,15 @@ class OtherClient:
             headers=NoBody(),
             params=NoBody(),
             response_type=ReadinessDetailsResponse,
+        )
+
+    @step("Health-check every deployment of {model} through /health")
+    def model_health(self, model: str) -> Result[ModelHealthResponse]:
+        return self.proxy.transport.get(
+            "/health",
+            headers=self.proxy.transport.master,
+            params=ModelHealthParams(model=model),
+            response_type=ModelHealthResponse,
         )
 
     @step("Create the {body.user_role} user {body.user_email} through /user/new")
